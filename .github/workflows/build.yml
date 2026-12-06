@@ -28,6 +28,22 @@ jobs:
           gradle-version: '8.13'
 
       - name: Extract project
+            - name: Fix Kotlin compiler settings
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("Vafubu-NEW/vafubu-android/app/build.gradle.kts")
+          s = p.read_text()
+
+          s = s.replace(
+              'kotlinOptions { jvmTarget = "17" }',
+              'compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }'
+          )
+
+          p.write_text(s)
+          print("Kotlin settings patched")
+          PY
         run: unzip -q Vafubu-Android-NEW.zip
 
       - name: Build APK
