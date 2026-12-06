@@ -1,3 +1,4 @@
+
 name: Build Vafubu Android APK
 
 on:
@@ -28,7 +29,9 @@ jobs:
           gradle-version: '8.13'
 
       - name: Extract project
-            - name: Fix Kotlin compiler settings
+        run: unzip -q Vafubu-Android-NEW.zip
+
+      - name: Fix Kotlin compiler settings
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -36,15 +39,15 @@ jobs:
           p = Path("Vafubu-NEW/vafubu-android/app/build.gradle.kts")
           s = p.read_text()
 
-          s = s.replace(
-              'kotlinOptions { jvmTarget = "17" }',
-              'compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }'
-          )
+          old = 'kotlinOptions { jvmTarget = "17" }'
+          new = 'compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }'
 
-          p.write_text(s)
+          if old not in s:
+              raise SystemExit("Old Kotlin setting not found")
+
+          p.write_text(s.replace(old, new))
           print("Kotlin settings patched")
           PY
-        run: unzip -q Vafubu-Android-NEW.zip
 
       - name: Build APK
         run: gradle -p Vafubu-NEW/vafubu-android --no-daemon assembleDebug
@@ -54,4 +57,3 @@ jobs:
         with:
           name: Vafubu-Android-APK
           path: Vafubu-NEW/vafubu-android/build/outputs/apk/debug/*.apk
- 
