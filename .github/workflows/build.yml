@@ -39,13 +39,15 @@ jobs:
           p = Path("Vafubu-NEW/vafubu-android/app/build.gradle.kts")
           s = p.read_text()
 
-          old = 'kotlinOptions { jvmTarget = "17" }'
-          new = 'compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }'
+          old = 'compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }'
+          new = 'kotlinOptions { jvmTarget = "17" }'
 
-          if old not in s:
-              raise SystemExit("Old Kotlin setting not found")
+          if old in s:
+              s = s.replace(old, new)
+          elif 'kotlinOptions { jvmTarget = "17" }' not in s:
+              raise SystemExit("Kotlin setting not found")
 
-          p.write_text(s.replace(old, new))
+          p.write_text(s)
           print("Kotlin settings patched")
           PY
 
@@ -56,4 +58,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Vafubu-Android-APK
-          path: Vafubu-NEW/vafubu-android/build/outputs/apk/debug/*.apk
+          path: Vafubu-NEW/vafubu-android/app/build/outputs/apk/debug/*.apk
