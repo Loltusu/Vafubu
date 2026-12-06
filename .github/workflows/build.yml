@@ -35,20 +35,31 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
 
           p = Path("Vafubu-NEW/vafubu-android/app/build.gradle.kts")
           s = p.read_text()
 
-          old = 'compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }'
-          new = 'kotlinOptions { jvmTarget = "17" }'
+          s, count = re.subn(
+              r'(?m)^[ \t]*kotlinOptions\s*\{\s*jvmTarget\s*=\s*["\']17["\']\s*\}[ \t]*\n?',
+              '',
+              s
+          )
 
-          if old in s:
-              s = s.replace(old, new)
-          elif 'kotlinOptions { jvmTarget = "17" }' not in s:
-              raise SystemExit("Kotlin setting not found")
+          if count == 0:
+              raise SystemExit("Could not find old kotlinOptions setting")
+
+          s = s.rstrip() + """
+
+          kotlin {
+              compilerOptions {
+                  jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+              }
+          }
+          """
 
           p.write_text(s)
-          print("Kotlin settings patched")
+          print("Kotlin compiler settings fixed")
           PY
 
       - name: Build APK
